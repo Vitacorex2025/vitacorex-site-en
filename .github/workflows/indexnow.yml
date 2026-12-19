@@ -1,4 +1,4 @@
-name: IndexNow — published VitaCoreX pages
+name: IndexNow
 
 on:
   page_build:
@@ -18,7 +18,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'page_build' || github.event.build.status == 'built')
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 12
     steps:
       - name: Read the public Pages branch without running site code
         run: git clone --quiet --bare --depth=1 --single-branch --branch main https://github.com/Vitacorex2025/vitacorex-site-en.git site.git
@@ -30,6 +30,7 @@ jobs:
           import os
           import subprocess
           import time
+          from urllib.error import HTTPError, URLError
           from urllib.request import Request, urlopen
           from xml.etree import ElementTree
 
@@ -52,28 +53,30 @@ jobs:
           def published(path):
               expected = git("show", "HEAD:docs/" + (path or "index.html"))
               url = root + path
-              for delay in (0, 5, 15, 30):
+              # Right after a build Pages can answer 404 or 503, or serve the previous copy, for a few minutes.
+              for delay in (0, 10, 20, 40, 60, 90, 120, 180):
                   if delay:
                       time.sleep(delay)
-                  with urlopen(url, timeout=12) as response:
-                      if response.status != 200 or response.url != url:
-                          raise SystemExit("Unexpected response from " + url)
-                      if response.read(len(expected) + 1) == expected:
-                          return expected
+                  try:
+                      with urlopen(url, timeout=12) as response:
+                          if response.status == 200 and response.url == url and response.read(len(expected) + 1) == expected:
+                              return expected
+                  except (HTTPError, URLError, TimeoutError):
+                      pass
               raise SystemExit("Live file does not match the published release: " + url)
 
           if published(key + ".txt").decode().strip() != key:
               raise SystemExit("IndexNow verification file mismatch")
           sitemap = ElementTree.fromstring(published("sitemap.xml"))
           pages = [loc.text for loc in sitemap.findall("{*}url/{*}loc")]
-          approved = {root + path for path in (
+          listed = {root + path for path in (
               "", "suppliers.html", "manufacturers.html", "service-partners.html",
               "partners.html", "coordination.html", "financial-recovery.html",
               "business-filings.html", "working-with-us.html", "about.html",
               "contact.html", "privacy-policy.html", "terms-of-use.html",
           )}
-          if len(pages) != len(approved) or set(pages) != approved:
-              raise SystemExit("Live sitemap differs from the approved English pages")
+          if len(pages) != len(listed) or set(pages) != listed:
+              raise SystemExit("Live sitemap differs from the page list above")
           for url in pages:
               published(url[len(root):])
           if git("ls-remote", "origin", "refs/heads/main").decode().split()[0] != release:
