@@ -62,7 +62,7 @@
   const total = () => { if (since !== null) { shown += performance.now() - since; since = null; } hit({ t: 'e', s: Math.round(shown / 1000) }); };
   const start = () => {
     on = true; pv = crypto.randomUUID().replaceAll('-', ''); shown = 0; since = document.visibilityState === 'visible' ? performance.now() : null;
-    hit({ t: 'v', path: location.pathname, ref: document.referrer && new URL(document.referrer).origin, lang: 'en' });
+    hit({ t: 'v', path: location.pathname, ref: document.referrer && new URL(document.referrer).origin, lang: navigator.language });
   };
   addEventListener('visibilitychange', () => { if (!on) return; if (document.visibilityState === 'hidden') total(); else since ??= performance.now(); });
   addEventListener('pagehide', () => { if (on) total(); });
