@@ -118,12 +118,8 @@ a:focus-visible .arr{transform:translateX(8px)}
 .open--board{padding-bottom:0}
 .open--board .open__i{grid-column:1/-1;height:clamp(190px,27vw,400px);margin:clamp(0px,1vw,16px) calc(-1*var(--pad)) 0;border-radius:0 0 var(--round) var(--round);clip-path:polygon(0 0,100% 34%,100% 100%,0 100%)}
 .open--board .open__i img{object-position:50% 50%}
+.open--board .open__i--low img{object-position:50% 60%}
 /* three-column openings keep the first column of the two-column ones, so text and buttons start on one line on every page */
-.open--rise{grid-template-columns:calc((100% - var(--g))*5/12) minmax(0,5fr) minmax(0,3.6fr)}
-.rise{display:block;width:100%;max-width:380px;justify-self:end;align-self:center;fill:none;stroke:currentColor;stroke-width:13;stroke-linejoin:miter;pointer-events:none}
-.open--tower{position:relative;grid-template-columns:calc((100% - var(--g))*5/12) minmax(0,4fr) minmax(0,3fr);min-height:clamp(390px,36vw,560px);overflow:hidden}
-.open--tower .open__i{position:absolute;right:clamp(20px,4vw,72px);bottom:0;top:clamp(20px,2.6vw,40px);aspect-ratio:1100/1559}
-.open--tower .open__i img{object-position:50% 0}
 .lead{font-size:clamp(1.0625rem,1.45vw,1.375rem);line-height:1.42}
 .reqno{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 
@@ -278,16 +274,8 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
   .open,.notes,.notes.n2,.notes.n3,.notes.n1>div,.deal,.write,.foot{grid-template-columns:minmax(0,1fr)}
   .pick{grid-template-rows:none}
   .hero__i{flex:none;height:clamp(150px,44vw,400px);min-height:0;max-height:none}
-  .open--tower{min-height:0;padding-bottom:0}
-  .rise{width:min(62%,300px)}
-}
-@media (min-width:641px) and (max-width:1000px){
-  .open--rise{grid-template-columns:minmax(0,1fr) 29%;column-gap:clamp(20px,4vw,40px)}
-  .open--rise h1{grid-column:1/-1}
-  .rise{width:100%}
 }
 @media (max-width:1000px){
-  .open--tower .open__i{position:static;aspect-ratio:auto;height:clamp(230px,52vw,420px);width:min(66%,340px);margin:4px 0 0 auto}
   .foot__j,.note,.doc .meta{font-size:.8125rem}
   .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"w" "p";row-gap:var(--gap);min-height:0}
   .hero__w{gap:20px}
