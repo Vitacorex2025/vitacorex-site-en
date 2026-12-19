@@ -91,7 +91,7 @@
     if (!d) {
       d = document.createElement('dialog'); d.id = 'visit-statistics'; d.className = 'stats'; d.setAttribute('aria-labelledby', 'stats-h');
       d.innerHTML = '<div class="stats__top"><span class="stats__brand"><img src="/icon.svg" alt="" width="28" height="28">VitaCoreX</span><button class="stats__x" type="button" aria-label="Close">×</button></div>'
-        + '<h2 id="stats-h">Visit statistics</h2><p class="hint">Off unless you turn it on. When on, your browser tells us which pages of this site you open, the site that linked to them and how long each stays on screen. We use this only to count visits. Your IP address and browser type are not stored. No cookies.</p>'
+        + '<h2 id="stats-h">Visit statistics</h2><p class="hint">Off unless you turn it on. When on, your browser tells us which pages of this site you open, the site that linked to them, how long each stays on screen and your browser’s language. We use this only to count visits. Your IP address and browser type are not stored. No cookies.</p>'
         + '<div class="stats__row"><label for="stats-on">Allow visit statistics</label><input type="checkbox" role="switch" id="stats-on" aria-describedby="stats-n"></div><p class="hint" id="stats-n"></p><button class="btn stats__save" type="button">Save</button>';
       // The switch changes nothing until Save; the cross and Esc close without changing the choice.
       d.querySelector('.stats__save').addEventListener('click', () => {

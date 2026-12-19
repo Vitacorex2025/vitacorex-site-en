@@ -248,14 +248,14 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
   .menu__n a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
 }
 
-/* in em, so that larger text of the visitor brings the menu earlier: 1419px */
-@media (max-width:88.6875em){
-  .nav,.top__c{display:none}
+/* below 1419px (in em, so larger text brings it earlier) the five main links give way to the menu, which lists every page at all widths */
+@media (max-width:88.6875em){.nav{display:none}}
+@media all{
   .menu{display:block}
   .menu summary{display:flex;align-items:center;min-height:48px;font-weight:600;cursor:pointer;list-style:none}
   .menu summary::-webkit-details-marker{display:none}
   /* the page behind an open menu steps back */
-  .name,.menu summary,.top__c{position:relative;z-index:1}
+  .name,.nav,.menu summary,.top__c{position:relative;z-index:1}
   .menu[open] .menu__n{animation:drop .16s ease-out}
   .top{position:relative;z-index:20}
   .menu__n{position:absolute;left:0;right:0;top:calc(100% - 4px);display:grid;grid-template-columns:1fr 1fr;gap:0 28px;padding:14px var(--pad) 18px;background:#fff;color:var(--ink);border-radius:var(--round);box-shadow:0 0 0 200vmax rgb(11 13 18/.6);--focus:var(--blue)}
@@ -263,7 +263,17 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
   .menu__n a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
   .top__c{display:block}
 }
-@media (min-width:641px) and (max-width:88.6875em){.menu__n a:nth-last-child(-n+2){border-bottom:0}}
+@media (min-width:641px){.menu__n a:nth-last-child(-n+2){border-bottom:0}}
+/* from 1420px the five main links stay in the header: a rule sets them apart from Menu, and the panel lists every page in three columns */
+@media (width > 88.6875em){
+  .nav{align-items:center}
+  .nav::after{content:"";width:1px;height:1.25em;background:rgb(255 255 255/.28)}
+  .menu summary::after{content:"";width:.36em;height:.36em;margin:-.22em 0 0 .55em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s ease-out}
+  .menu[open] summary::after{margin-top:.2em;transform:rotate(-135deg)}
+  .menu__n{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:clamp(24px,4vw,72px)}
+  .menu__n a:nth-last-child(-n+2){border-bottom:1px solid var(--rule)}
+  .menu__n a:nth-child(3n){border-bottom:0}
+}
 @media (max-width:1000px){
   .open,.notes,.notes.n2,.notes.n3,.notes.n1>div,.deal,.write,.foot{grid-template-columns:minmax(0,1fr)}
   .pick{grid-template-rows:none}
