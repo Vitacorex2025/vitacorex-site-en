@@ -337,3 +337,5 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
   .pick__r{padding-top:4px}
 }
 .btn:disabled{opacity:.5;pointer-events:none}
+/* a short window (zoom 200%, a phone on its side): the heading and the button stay in the first screen */
+@media (max-height:560px) and (min-width:641px){.hero__i{flex:none;height:clamp(110px,30vh,170px);min-height:0;max-height:none}}
