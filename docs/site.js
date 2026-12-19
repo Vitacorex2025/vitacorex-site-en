@@ -15,6 +15,59 @@
   // transition towards one is skipped on the page being left instead of being started and left to fail on the way in.
   const moves = new Set(["/small-claims-documentation.html","/request.html","/services.html","/check-a-message.html","/message-received.html","/llc-formation-florida.html","/cookie-policy.html","/florida-small-claims-help.html","/net-recovery.html","/pre-collection-pilot.html","/revenue-recovery-florida.html","/revenue-recovery-miami.html","/revenue-recovery-orlando.html","/revenue-recovery-tampa.html","/revenue-recovery-workflow.html","/secure-coordination.html","/turnkey-business-opening.html","/data-handling.html","/solutions.html","/insights/precollection-review.html","/engagement.html","/partnerships/index.html","/partnerships/"]);
   const home = document.body.classList.contains('p-home');
+  // First page of a visit: the house colours cover the screen in diagonal bands, the name settles into its place in the header
+  // and the bands sweep on to the upper right, the way the arrows point, about 1.3 s. A tap while the screen is covered only ends the opening (it does not open a
+  // link the visitor cannot see); after that clicks pass through, and any key or wheel ends it at once. Not shown again in the
+  // visit, when arriving from another page of the site, with reduced motion or forced colours, in a background tab, when the page
+  // opens on an anchor, or when the browser has already painted the page (it would flash).
+  const intro = () => new Promise(done => {
+    const root = document.documentElement, name = document.querySelector('.name'), o = document.createElement('div');
+    o.className = 'intro'; o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = `<div class="intro__s">${'<i></i>'.repeat(10)}</div><span class="intro__n">VitaCoreX</span>`;
+    document.body.append(o); root.classList.add('intro-on');
+    const n = o.lastChild, kinds = ['pointerdown', 'keydown', 'wheel']; let over = false, cover = true;
+    const eat = e => { e.preventDefault(); e.stopPropagation(); };
+    const end = fast => {
+      if (over) return; over = true; kinds.forEach(t => removeEventListener(t, skip, true));
+      const go = () => { o.remove(); root.classList.remove('intro-on'); done(); };
+      fast ? o.animate({ opacity: [1, 0] }, { duration: 180 }).finished.then(go, go) : go();
+    };
+    const skip = e => {
+      if (cover && e.type === 'pointerdown') { // the click that follows this press lands on a page still hidden under the bands
+        addEventListener('click', eat, true);
+        addEventListener('pointerup', () => setTimeout(() => removeEventListener('click', eat, true), 350), { capture: true, once: true });
+      }
+      end(true);
+    };
+    kinds.forEach(t => addEventListener(t, skip, { capture: true, passive: true }));
+    setTimeout(() => { // scale about the span's corner so the letters land exactly on the header's
+      if (over || !name) return;
+      const text = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+      const e = n.getBoundingClientRect(), a = text(n), b = text(name), k = b.height / a.height;
+      if (!k) return;
+      n.animate({ transform: ['none', `translate(${b.left - e.left - k * (a.left - e.left)}px, ${b.top - e.top - k * (a.top - e.top)}px) scale(${k})`] }, { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+    }, 640);
+    setTimeout(() => { cover = false; done(); }, 800); // the bands start to leave: the page is visible from here
+    setTimeout(() => end(false), 1400);
+  });
+  let opened = Promise.resolve();
+  try {
+    if (!sessionStorage.getItem('intro') && !location.hash && !document.referrer.startsWith(location.origin + '/') && document.visibilityState === 'visible'
+      && !performance.getEntriesByType('paint').length && matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches) {
+      sessionStorage.setItem('intro', '1');
+      opened = intro();
+    }
+  } catch {}
+  // The tile bands rise once a visit, from the moment the opening starts to leave, as each tile comes into view; Back and later pages of the visit show them at rest.
+  try {
+    const tiles = home ? document.querySelectorAll('.pick li') : [];
+    if (tiles.length && !sessionStorage.getItem('rise') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      sessionStorage.setItem('rise', '1');
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.replace('wait', 'rise'); } }), { threshold: .4, rootMargin: '0px 0px -15% 0px' });
+      tiles.forEach(li => li.classList.add('wait'));
+      opened.then(() => tiles.forEach(li => io.observe(li)));
+    }
+  } catch {}
   const tile = page => { const a = [...document.querySelectorAll('.pick__a, .deal')].find(a => leaf(a.href) === page); return a?.closest('li, .deal'); };
   const join = (e, el) => {
     if (!e.viewTransition) return;

@@ -76,12 +76,25 @@ main a.go[href^="mailto:"],main a.go[href^="tel:"]{display:inline-block;padding-
 .hero h1 span{display:block}
 .hero h1{grid-template-columns:minmax(0,1fr)}
 .hero__p{grid-area:p;display:grid}
-.pick{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr auto;gap:var(--gap)}
+.pick{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:var(--gap)}
 .pick li{display:grid;border-radius:var(--round);scroll-margin-top:20px}
-.pick .wide{grid-column:1/-1}
-.pick__a{display:flex;flex-direction:column;gap:12px;padding:clamp(16px,1.7vw,26px);border-radius:var(--round);text-decoration:none}
+.pick__a{--p:clamp(16px,1.7vw,26px);position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr;gap:12px;padding:var(--p);border-radius:var(--round);text-decoration:none}
+/* bands and folders sit under the text in the free lower corner; they move once on the first visit, then only when a tile is pointed at */
+/* the artwork takes the room left under the text and runs behind the arrow row to the corner, so a longer text gets a smaller drawing */
+.rib{--top:min(10px,100% - var(--art,90px));position:absolute;grid-area:3/1/4/2;top:var(--top);right:calc(-1*var(--p));z-index:-1;width:var(--w,min(68%,440px));height:calc(100% - var(--top) + var(--p));pointer-events:none}.pick__r{grid-area:3/1;align-self:end}
+.rib>*{transform-box:fill-box;transform-origin:100% 100%;transition:transform .28s cubic-bezier(0,0,.38,.9) .05s} /* hover: the arrow leads, the bands follow a moment later, smaller, the same way */
+.rib .r1{fill:var(--r1)}.rib .r2{fill:var(--r2)}.rib .r3{fill:var(--r3)}.rib .r4{fill:var(--r4)}.rib .sheet{transition:transform .28s cubic-bezier(0,0,.38,.9) .05s}.rib g{transform-box:fill-box}
+/* band colours: even lightness steps (OKLCH) on the line from the tile colour toward the next house colour (mint: darker at the same hue), so every layer is a house colour in between */
+.c-blue{--r1:#446ef3;--r2:#5b7ef6;--r3:#718ef9;--r4:#869dfb}.c-lilac{--r1:#c0caff;--r2:#acbafe;--r3:#98abfc;--r4:#839bfb}.c-mint{--r1:#51d599;--r2:#47c58d;--r3:#3db681;--r4:#34a675}
+.pick__a:focus-visible .rib:not(.files)>:nth-child(2){transform:translate(2.5px,-1.5px)}.pick__a:focus-visible .rib:not(.files)>:nth-child(3){transform:translate(3.5px,-2px)}.pick__a:focus-visible .rib:not(.files)>:nth-child(4){transform:translate(5px,-3px)}.pick__a:focus-visible .sheet{transform:translate(4px,-11px)}
+@keyframes rise{from{opacity:0;transform:translate(-14%,8%)}} /* in from the lower left and up, the way the arrow points and the bands rise */
+@keyframes arrow-in{from{opacity:0;transform:translateX(-6px)}}
+.wait .rib>*,.wait .arr{opacity:0}
+.rise .rib>*{animation:rise .6s cubic-bezier(.05,.7,.1,1) backwards;animation-delay:calc(var(--d,0s) + var(--l,0s))}.rise .arr{animation:arrow-in .24s cubic-bezier(0,0,.3,1) backwards;animation-delay:calc(var(--d,0s) + .2s)} /* the arrow comes last */
+.rib>:nth-child(2){--l:.04s}.rib>:nth-child(3){--l:.08s}.rib>:nth-child(4){--l:.12s}
+@media (min-width:641px){.pick li:nth-child(2){--d:.09s}.pick li:nth-child(3){--d:.18s}.pick li:nth-child(4){--d:.27s}.pick li:nth-child(5){--d:.36s}.pick li:nth-child(6){--d:.45s}}
 .pick__t{margin:0;font-size:clamp(1.25rem,1.85vw,1.75rem);font-weight:560;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
-@media (min-width:641px){.pick li:not(.wide) .pick__t{min-height:2.16em;max-width:9em}#service .pick__t{max-width:6.4em}}
+@media (min-width:641px){.pick__t{min-height:2.16em;max-width:9em}#service .pick__t{max-width:6.4em}}
 .pick__d{font-size:clamp(1rem,1.2vw,1.1875rem);line-height:1.38;text-wrap:balance}
 .pick__r{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:8px}
 .pick__r .arr{margin:0}
@@ -228,7 +241,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
 @media (min-width:1001px) and (max-width:1359px){.foot{grid-template-columns:minmax(0,1fr)}.foot__b{padding-left:var(--pad)}}
 @media (min-width:641px) and (max-width:1000px){
   .foot__l{grid-template-columns:minmax(auto,1fr) minmax(auto,1.3fr) minmax(auto,.7fr)}
-  .pick__a{padding-inline:var(--pad)}
+  .pick__a{padding-inline:var(--pad)}.rib{right:calc(-1*var(--pad))} /* the bands still reach the tile edge */
 }
 
 /* answers to a mouse; a finger gets the press only */
@@ -239,6 +252,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
   .go:hover{text-decoration-thickness:3px;text-underline-offset:.2em}
   .nav a:hover,.top__c:hover,.menu summary:hover{text-decoration-color:currentColor}
   a:hover .arr{transform:translateX(8px)}
+  .pick__a:hover .rib:not(.files)>:nth-child(2){transform:translate(2.5px,-1.5px)}.pick__a:hover .rib:not(.files)>:nth-child(3){transform:translate(3.5px,-2px)}.pick__a:hover .rib:not(.files)>:nth-child(4){transform:translate(5px,-3px)}.pick__a:hover .sheet{transform:translate(4px,-11px)}
   :is(input,select,textarea):not([aria-invalid=true],:focus):hover{border-color:var(--ink)}
   .meta a:hover,.foot__j a:hover{text-decoration-thickness:2px}
   .foot li a:hover{text-decoration:underline;text-underline-offset:.25em}
@@ -274,6 +288,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
 @media (max-width:1000px){
   .open,.notes,.notes.n2,.notes.n3,.notes.n1>div,.deal,.write,.foot{grid-template-columns:minmax(0,1fr)}
   .pick{grid-template-rows:none}
+  .pick__a{--art:65px;--w:60%}
   .hero__i{flex:none;height:clamp(150px,44vw,400px);min-height:0;max-height:none}
 }
 @media (max-width:1000px){
@@ -293,6 +308,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
   .pick__n{grid-column:1;justify-self:start}
   .pick__t{font-size:1.1875rem;line-height:1.12}
   .pick__d{font-size:1rem;line-height:1.35}
+  .rib{grid-area:auto;top:auto;right:0;bottom:0;width:80px;height:calc(50% - 24px)}.files g{display:none} /* below the arrow only; the folders are too small to read here */
   .notes{gap:26px}
   .notes.n1>div{gap:12px}
   .deal{position:relative;row-gap:5px;padding:14px 50px 15px 0}
@@ -323,9 +339,22 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
 /* phones: the two short lists of the footer stand one under the other */
 @media (max-width:640px){.foot__l{align-items:start}.foot__l nav:first-child{grid-row:span 2}}
 
+/* first page of a visit (site.js): the name shows, house-colour bands cover the screen, the name settles into the header and the bands sweep on together to the upper right */
+.intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;pointer-events:none;background:var(--night);animation:intro-clear 0s .84s forwards,intro-gone 0s 2.4s forwards}
+@keyframes intro-clear{to{background-color:transparent}}@keyframes intro-gone{to{visibility:hidden}}
+.intro__s{position:absolute;left:50%;top:50%;display:grid;width:140vmax;height:144vmax;translate:-50% -50%;rotate:-32deg;animation:intro-out .45s cubic-bezier(.3,0,.8,.15) .8s forwards}
+@keyframes intro-out{to{transform:translateX(95%)}} /* along the bands, up and to the right: the way the arrows point */
+.intro__s i{margin:-1px 0;transform:scaleX(0);transform-origin:0 50%;animation:intro-in .34s cubic-bezier(.05,.7,.1,1) calc(.22s + var(--k)*.028s) forwards}
+@keyframes intro-in{to{transform:scaleX(1)}}
+/* ten even lightness steps (OKLCH) from the deep house blue through the house blue to the house lilac, dark to light in one pass */
+.intro__s i:nth-child(1){--k:0;background:#1c2f8c}.intro__s i:nth-child(2){--k:1;background:#223dac}.intro__s i:nth-child(3){--k:2;background:#274cce}.intro__s i:nth-child(4){--k:3;background:#2b5cf0}.intro__s i:nth-child(5){--k:4;background:#4c73f4}.intro__s i:nth-child(6){--k:5;background:#6a89f8}.intro__s i:nth-child(7){--k:6;background:#869efb}.intro__s i:nth-child(8){--k:7;background:#a2b2fd}.intro__s i:nth-child(9){--k:8;background:#bcc7fe}.intro__s i:nth-child(10){--k:9;background:#d3d9ff}
+.intro__n{position:relative;z-index:1;color:#fff;font-weight:640;font-size:clamp(2.75rem,8vw,6.5rem);letter-spacing:-.04em;line-height:1;transform-origin:0 0;-webkit-mask:linear-gradient(90deg,#000 40%,#0000 60%) 100% 0/250% 100% no-repeat;mask:linear-gradient(90deg,#000 40%,#0000 60%) 100% 0/250% 100% no-repeat;animation:intro-name .5s var(--out) both}
+@keyframes intro-name{from{opacity:0;-webkit-mask-position:100% 0;mask-position:100% 0}to{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}}
+.intro-on .name{visibility:hidden}
+
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}*,*::before,*::after{transition:none!important;animation:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
-@media (forced-colors:active){.btn{border:1px solid}select{appearance:auto}.hero__w,.pick__a:not(:focus-visible),.deal:not(:focus-visible),.open,.notes,.write__w,.form,.doc,.menu__n{outline:1px solid CanvasText;outline-offset:-1px}}
-@media print{body{background:#fff}.top,.foot__l{display:none}}
+@media (forced-colors:active){.rib{display:none}.btn{border:1px solid}select{appearance:auto}.hero__w,.pick__a:not(:focus-visible),.deal:not(:focus-visible),.open,.notes,.write__w,.form,.doc,.menu__n{outline:1px solid CanvasText;outline-offset:-1px}}
+@media print{.intro{display:none}body{background:#fff}.top,.foot__l{display:none}}
 @media (max-width:360px){.pick__t,.deal h2{font-size:1.0625rem}.top{gap:12px}}
 /* On a low screen all tiles still end on the first screen */
 @media (min-width:1001px) and (max-height:820px){
