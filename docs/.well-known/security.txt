@@ -1,0 +1,5 @@
+Contact: mailto:info@vitacorexllc.com
+Expires: 2027-04-05T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://vitacorexllc.com/.well-known/security.txt
+Policy: https://vitacorexllc.com/privacy-policy.html
