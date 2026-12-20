@@ -15,58 +15,34 @@
   // transition towards one is skipped on the page being left instead of being started and left to fail on the way in.
   const moves = new Set(["/small-claims-documentation.html","/request.html","/services.html","/check-a-message.html","/message-received.html","/llc-formation-florida.html","/cookie-policy.html","/florida-small-claims-help.html","/net-recovery.html","/pre-collection-pilot.html","/revenue-recovery-florida.html","/revenue-recovery-miami.html","/revenue-recovery-orlando.html","/revenue-recovery-tampa.html","/revenue-recovery-workflow.html","/secure-coordination.html","/turnkey-business-opening.html","/data-handling.html","/solutions.html","/insights/precollection-review.html","/engagement.html","/partnerships/index.html","/partnerships/"]);
   const home = document.body.classList.contains('p-home');
-  // First page of a visit: the house colours cover the screen in diagonal bands, the name settles into its place in the header
-  // and the bands sweep on to the upper right, the way the arrows point, about 1.3 s. A tap while the screen is covered only ends the opening (it does not open a
-  // link the visitor cannot see); after that clicks pass through, and any key or wheel ends it at once. Not shown again in the
-  // visit, when arriving from another page of the site, with reduced motion or forced colours, in a background tab, when the page
-  // opens on an anchor, or when the browser has already painted the page (it would flash).
-  const intro = () => new Promise(done => {
-    const root = document.documentElement, name = document.querySelector('.name'), o = document.createElement('div');
-    o.className = 'intro'; o.setAttribute('aria-hidden', 'true');
-    o.innerHTML = `<div class="intro__s">${'<i></i>'.repeat(10)}</div><span class="intro__n">VitaCoreX</span>`;
-    document.body.append(o); root.classList.add('intro-on');
-    const n = o.lastChild, kinds = ['pointerdown', 'keydown', 'wheel']; let over = false, cover = true;
-    const eat = e => { e.preventDefault(); e.stopPropagation(); };
-    const end = fast => {
-      if (over) return; over = true; kinds.forEach(t => removeEventListener(t, skip, true));
-      const go = () => { o.remove(); root.classList.remove('intro-on'); done(); };
-      fast ? o.animate({ opacity: [1, 0] }, { duration: 180 }).finished.then(go, go) : go();
-    };
-    const skip = e => {
-      if (cover && e.type === 'pointerdown') { // the click that follows this press lands on a page still hidden under the bands
-        addEventListener('click', eat, true);
-        addEventListener('pointerup', () => setTimeout(() => removeEventListener('click', eat, true), 350), { capture: true, once: true });
-      }
-      end(true);
-    };
-    kinds.forEach(t => addEventListener(t, skip, { capture: true, passive: true }));
-    setTimeout(() => { // scale about the span's corner so the letters land exactly on the header's
-      if (over || !name) return;
-      const text = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
-      const e = n.getBoundingClientRect(), a = text(n), b = text(name), k = b.height / a.height;
-      if (!k) return;
-      n.animate({ transform: ['none', `translate(${b.left - e.left - k * (a.left - e.left)}px, ${b.top - e.top - k * (a.top - e.top)}px) scale(${k})`] }, { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
-    }, 640);
-    setTimeout(() => { cover = false; done(); }, 800); // the bands start to leave: the page is visible from here
-    setTimeout(() => end(false), 1400);
-  });
-  let opened = Promise.resolve();
+  // The openings play once, on arrival, and only where this script runs before the first paint (render-blocking scripts), so an edge
+  // never jumps; Back, Forward and reload show the page as it was.
+  try { if ('blocking' in HTMLScriptElement.prototype && !['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type)) document.documentElement.classList.add('arrive'); } catch {}
+  // A service page's edge waits for its photo (at most 0.7 s), so the settle is never spent on the empty box.
+  const box = home ? null : document.querySelector('.open--board .open__i'), shot = box?.querySelector('img');
+  if (shot && !shot.complete) { box.style.animationPlayState = 'paused'; const go = () => { box.style.animationPlayState = ''; }; shot.decode().then(go, go); setTimeout(go, 700); }
+  // First page of a visit, home only: the page is all there from the first frame; after a 0.18 s hold the photo's lower edge,
+  // almost level at first, rises at its right end into the house diagonal (the way the arrows point) over 0.68 s. Nothing is hidden,
+  // so input passes straight through and hurries the move home. Not on reload, Back/Forward, prerender, an anchor, arriving
+  // from another page of the site, a background tab, reduced motion or forced colours, or where the browser may already have
+  // painted (no render-blocking scripts: the edge would jump).
   try {
-    if (!sessionStorage.getItem('intro') && !location.hash && !document.referrer.startsWith(location.origin + '/') && document.visibilityState === 'visible'
+    const nav = performance.getEntriesByType('navigation')[0]?.type, pic = home && document.querySelector('.hero__i'), img = pic?.querySelector('img');
+    if (img && !sessionStorage.getItem('intro') && nav === 'navigate' && !document.prerendering && !location.hash && !window.navigation?.activation?.from
+      && !document.referrer.startsWith(location.origin + '/') && document.visibilityState === 'visible' && 'blocking' in HTMLScriptElement.prototype
       && !performance.getEntriesByType('paint').length && matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches) {
-      sessionStorage.setItem('intro', '1');
-      opened = intro();
+      const a = pic.animate({ clipPath: ['polygon(0 0,100% 0,100% 92%,0 100%)', 'polygon(0 0,100% 0,100% 66%,0 100%)'] }, { duration: 680, delay: 180, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'backwards' });
+      a.pause();
+      const kinds = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll', 'resize', 'pagehide', 'beforeprint'];
+      // Input hurries the edge home in about 0.15 s instead of snapping it; leaving the page or printing finishes it at once.
+      const end = e => { if (e?.type === 'pagehide' || e?.type === 'beforeprint') a.finish(); else { a.updatePlaybackRate(4); if (a.playState === 'paused') a.play(); } kinds.forEach(t => removeEventListener(t, end, true)); };
+      kinds.forEach(t => addEventListener(t, end, { capture: true, passive: true }));
+      a.finished.then(end, end);
+      // The move starts once the photo is on screen; a photo still loading after 0.7 s does not hold it longer.
+      const late = setTimeout(() => { if (a.playState === 'paused') a.play(); }, 700);
+      img.decode().then(() => { clearTimeout(late); if (a.playState === 'paused') a.play(); }, end);
     }
-  } catch {}
-  // The tile bands rise once a visit, from the moment the opening starts to leave, as each tile comes into view; Back and later pages of the visit show them at rest.
-  try {
-    const tiles = home ? document.querySelectorAll('.pick li') : [];
-    if (tiles.length && !sessionStorage.getItem('rise') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-      sessionStorage.setItem('rise', '1');
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); e.target.classList.replace('wait', 'rise'); } }), { threshold: .4, rootMargin: '0px 0px -15% 0px' });
-      tiles.forEach(li => li.classList.add('wait'));
-      opened.then(() => tiles.forEach(li => io.observe(li)));
-    }
+    sessionStorage.setItem('intro', '1');
   } catch {}
   const tile = page => { const a = [...document.querySelectorAll('.pick__a, .deal')].find(a => leaf(a.href) === page); return a?.closest('li, .deal'); };
   const join = (e, el) => {
@@ -78,9 +54,9 @@
     el.style.viewTransitionName = 'panel';
     // The moving box gets its colour only when there is a box on both pages.
     e.viewTransition.ready.then(() => {
-      if (document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-group(panel)')) { const s = document.documentElement.style; s.setProperty('--tile', getComputedStyle(el).backgroundColor); if (!home) s.setProperty('--wait', '.12s'); }
+      if (document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-group(panel)')) { const s = document.documentElement.style; s.setProperty('--tile', getComputedStyle(el).backgroundColor); if (!home) s.setProperty('--cut-wait', '.34s'); }
     }, () => {});
-    const clean = () => { el.style.viewTransitionName = ''; document.documentElement.style.removeProperty('--wait'); };
+    const clean = () => { el.style.viewTransitionName = ''; };
     e.viewTransition.finished.then(clean, clean);
   };
   addEventListener('pageswap', e => {
