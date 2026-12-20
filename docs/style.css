@@ -15,11 +15,15 @@
 ::view-transition-old(root){display:none}
 ::view-transition-new(root){animation:none}
 ::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
-/* a tile opens into its page, and the page closes back into its tile: the box moves in its own colour, and on the way in the photo's edge waits for it (--tile and --cut-wait, site.js) */
+/* Motion shows only what the visitor changed, from where it came. A tile opens into its page and the page closes back into its tile:
+   the box moves as a plain slab in its own colour (--tile, site.js), its contents appear only once it has landed, and on the way in
+   the home page stays under it until then (type 'open'), so the screen never empties. Small answers take .16s, moves .34s. */
 ::view-transition-group(panel){animation-duration:.34s;animation-timing-function:var(--out);border-radius:var(--round);overflow:clip;background:var(--tile)}
 ::view-transition-old(panel),::view-transition-new(panel){height:100%;object-fit:none;object-position:0 0;mix-blend-mode:normal}
 ::view-transition-old(panel){animation:hide .08s ease-in both}
-::view-transition-new(panel){animation:show .16s .08s ease-out both}
+::view-transition-new(panel){animation:show .16s .3s ease-out both}
+html:active-view-transition-type(open)::view-transition-old(root){display:block;animation:hide .12s .22s ease-in both}
+html:active-view-transition-type(open)::view-transition-new(root){animation:show .16s .34s ease-out both}
 ::view-transition-old(panel):only-child{animation:hide .16s linear both}
 ::view-transition-new(panel):only-child{animation:show .16s linear both}
 @keyframes show{from{opacity:0}}
@@ -118,10 +122,6 @@ a:focus-visible .arr{transform:translateX(8px)}
 .open--board .open__i{grid-column:1/-1;height:clamp(190px,27vw,400px);margin:clamp(0px,1vw,16px) calc(-1*var(--pad)) 0;border-radius:0 0 var(--round) var(--round);clip-path:polygon(0 0,100% 34%,100% 100%,0 100%)}
 .open--board .open__i img{object-position:50% 50%}
 .open--board .open__i--low img{object-position:50% 60%}
-/* opening a service page: the photo's upper edge settles from nearly level into the diagonal, the same hinge as the home opening, after the same hold, or once the tile has become the panel; not on Back/Forward or reload (the arrive class, site.js) */
-@keyframes cut-down{from{clip-path:polygon(0 0,100% 8%,100% 100%,0 100%)}}@keyframes cut-down-s{from{clip-path:polygon(0 0,100% 4%,100% 100%,0 100%)}}
-.arrive .open--board .open__i{animation:cut-down .68s cubic-bezier(.45,0,.15,1) var(--cut-wait,.18s) backwards}
-@media (max-width:640px){.arrive .open--board .open__i{animation-name:cut-down-s}}
 /* three-column openings keep the first column of the two-column ones, so text and buttons start on one line on every page */
 .lead{font-size:clamp(1.0625rem,1.45vw,1.375rem);line-height:1.42}
 .reqno{display:inline-block;max-width:100%;overflow-wrap:anywhere}
@@ -167,10 +167,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
 [aria-invalid=true],[aria-invalid=true]:focus{border-color:#b3123a}
 .err{color:#a30f34;font-weight:600}
 .err--ok{visibility:hidden}
-.err:not(.err--ok){animation:show .15s ease-out}
+.err:not(.err--ok){animation:show .16s ease-out}
 .ask{display:grid;grid-template-columns:24px minmax(0,1fr);gap:4px 12px;align-items:start}
 .ask[hidden]{display:none}
-.ask:not([hidden]){animation:show .18s ease-out}
+.ask:not([hidden]){animation:show .16s ease-out}
 .ask input{width:24px;height:24px;min-height:0;padding:0;margin:0;accent-color:var(--blue)}
 .ask label{font-weight:500;line-height:1.4;cursor:pointer}
 .ask .hint{grid-column:2}
@@ -330,7 +330,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid var(--blue);outline-of
 /* ten even lightness steps (OKLCH) from the deep house blue through the house blue to the house lilac, dark to light in one pass */
 
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}*,*::before,*::after{transition:none!important;animation:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
-@media (forced-colors:active){.arrive .open--board .open__i{animation:none}.btn{border:1px solid}select{appearance:auto}.hero__w,.pick__a:not(:focus-visible),.deal:not(:focus-visible),.open,.notes,.write__w,.form,.doc,.menu__n{outline:1px solid CanvasText;outline-offset:-1px}}
+@media (forced-colors:active){.btn{border:1px solid}select{appearance:auto}.hero__w,.pick__a:not(:focus-visible),.deal:not(:focus-visible),.open,.notes,.write__w,.form,.doc,.menu__n{outline:1px solid CanvasText;outline-offset:-1px}}
 @media print{body{background:#fff}.top,.foot__l{display:none}}
 @media (max-width:360px){.pick__t,.deal h2{font-size:1.0625rem}.top{gap:12px}}
 /* On a low screen all tiles still end on the first screen */

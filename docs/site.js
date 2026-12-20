@@ -15,35 +15,6 @@
   // transition towards one is skipped on the page being left instead of being started and left to fail on the way in.
   const moves = new Set(["/small-claims-documentation.html","/request.html","/services.html","/check-a-message.html","/message-received.html","/llc-formation-florida.html","/cookie-policy.html","/florida-small-claims-help.html","/net-recovery.html","/pre-collection-pilot.html","/revenue-recovery-florida.html","/revenue-recovery-miami.html","/revenue-recovery-orlando.html","/revenue-recovery-tampa.html","/revenue-recovery-workflow.html","/secure-coordination.html","/turnkey-business-opening.html","/data-handling.html","/solutions.html","/insights/precollection-review.html","/engagement.html","/partnerships/index.html","/partnerships/"]);
   const home = document.body.classList.contains('p-home');
-  // The openings play once, on arrival, and only where this script runs before the first paint (render-blocking scripts), so an edge
-  // never jumps; Back, Forward and reload show the page as it was.
-  try { if ('blocking' in HTMLScriptElement.prototype && !['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type)) document.documentElement.classList.add('arrive'); } catch {}
-  // A service page's edge waits for its photo (at most 0.7 s), so the settle is never spent on the empty box.
-  const box = home ? null : document.querySelector('.open--board .open__i'), shot = box?.querySelector('img');
-  if (shot && !shot.complete) { box.style.animationPlayState = 'paused'; const go = () => { box.style.animationPlayState = ''; }; shot.decode().then(go, go); setTimeout(go, 700); }
-  // First page of a visit, home only: the page is all there from the first frame; after a 0.18 s hold the photo's lower edge,
-  // almost level at first, rises at its right end into the house diagonal (the way the arrows point) over 0.68 s. Nothing is hidden,
-  // so input passes straight through and hurries the move home. Not on reload, Back/Forward, prerender, an anchor, arriving
-  // from another page of the site, a background tab, reduced motion or forced colours, or where the browser may already have
-  // painted (no render-blocking scripts: the edge would jump).
-  try {
-    const nav = performance.getEntriesByType('navigation')[0]?.type, pic = home && document.querySelector('.hero__i'), img = pic?.querySelector('img');
-    if (img && !sessionStorage.getItem('intro') && nav === 'navigate' && !document.prerendering && !location.hash && !window.navigation?.activation?.from
-      && !document.referrer.startsWith(location.origin + '/') && document.visibilityState === 'visible' && 'blocking' in HTMLScriptElement.prototype
-      && !performance.getEntriesByType('paint').length && matchMedia('(prefers-reduced-motion: no-preference) and (forced-colors: none)').matches) {
-      const a = pic.animate({ clipPath: ['polygon(0 0,100% 0,100% 92%,0 100%)', 'polygon(0 0,100% 0,100% 66%,0 100%)'] }, { duration: 680, delay: 180, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'backwards' });
-      a.pause();
-      const kinds = ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll', 'resize', 'pagehide', 'beforeprint'];
-      // Input hurries the edge home in about 0.15 s instead of snapping it; leaving the page or printing finishes it at once.
-      const end = e => { if (e?.type === 'pagehide' || e?.type === 'beforeprint') a.finish(); else { a.updatePlaybackRate(4); if (a.playState === 'paused') a.play(); } kinds.forEach(t => removeEventListener(t, end, true)); };
-      kinds.forEach(t => addEventListener(t, end, { capture: true, passive: true }));
-      a.finished.then(end, end);
-      // The move starts once the photo is on screen; a photo still loading after 0.7 s does not hold it longer.
-      const late = setTimeout(() => { if (a.playState === 'paused') a.play(); }, 700);
-      img.decode().then(() => { clearTimeout(late); if (a.playState === 'paused') a.play(); }, end);
-    }
-    sessionStorage.setItem('intro', '1');
-  } catch {}
   const tile = page => { const a = [...document.querySelectorAll('.pick__a, .deal')].find(a => leaf(a.href) === page); return a?.closest('li, .deal'); };
   const join = (e, el) => {
     if (!e.viewTransition) return;
@@ -54,7 +25,7 @@
     el.style.viewTransitionName = 'panel';
     // The moving box gets its colour only when there is a box on both pages.
     e.viewTransition.ready.then(() => {
-      if (document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-group(panel)')) { const s = document.documentElement.style; s.setProperty('--tile', getComputedStyle(el).backgroundColor); if (!home) s.setProperty('--cut-wait', '.34s'); }
+      if (document.getAnimations().some(a => a.effect.pseudoElement === '::view-transition-group(panel)')) { const s = document.documentElement.style; s.setProperty('--tile', getComputedStyle(el).backgroundColor); }
     }, () => {});
     const clean = () => { el.style.viewTransitionName = ''; };
     e.viewTransition.finished.then(clean, clean);
@@ -65,7 +36,11 @@
     if (home && to) { join(e, tile(leaf(to))); if (tile(leaf(to))) history.replaceState({ tile: leaf(to) }, ''); }
     else join(e, !home && (!to || leaf(to) === 'index.html') && document.querySelector('.open')); // every outgoing transition is handled
   });
-  addEventListener('pagereveal', e => join(e, home ? window.navigation?.activation?.navigationType === 'traverse' && tile(history.state?.tile) : document.querySelector('.open')));
+  addEventListener('pagereveal', e => {
+    // Opening a tile: the home page stays under the growing box and the new page appears only once the box has landed (style.css).
+    try { if (!home && e.viewTransition && leaf(window.navigation?.activation?.from?.url || document.referrer || location.href) === 'index.html') e.viewTransition.types?.add('open'); } catch {}
+    join(e, home ? window.navigation?.activation?.navigationType === 'traverse' && tile(history.state?.tile) : document.querySelector('.open'));
+  });
   addEventListener('touchstart', () => {}, { passive: true }); // lets iOS show the pressed state
 
   const menu = document.querySelector('.menu');
